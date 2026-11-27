@@ -1,0 +1,32 @@
+# An allowlist: only what the two images need goes into the build context.
+# Everything else — .env and its keys, .venv, node_modules, the job database,
+# hundreds of megabytes of generated media, the paper — stays out.
+*
+!pyproject.toml
+!packages/
+!services/
+!scripts/
+!fixtures/
+!apps/web/
+
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.DS_Store
+
+apps/web/node_modules
+apps/web/.next
+apps/web/next-env.d.ts
+apps/web/*.tsbuildinfo
+
+# Generated media. compose bind-mounts ./fixtures over this anyway; these are
+# excluded so the context stays small, not because the images must not see them.
+fixtures/uploads
+fixtures/generations
+fixtures/intake
+fixtures/references
+fixtures/corpus
+fixtures/delivery
+fixtures/research
+fixtures/smoke
+fixtures/audio

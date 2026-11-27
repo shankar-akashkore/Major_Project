@@ -1,0 +1,46 @@
+# docker compose up --build
+#
+#   http://localhost:3000   web: the wizard, job board and results
+#   http://localhost:8000   api: and its own page with "Run demo job"
+#
+# Use exactly these URLs. The API allows one browser origin,
+# http://localhost:3000 (CORSMiddleware in adapi/main.py), so 127.0.0.1:3000
+# loads the page but every API call from it is refused.
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "8000:8000"
+    # Your .env if there is one. Without it everything runs in mock mode and
+    # costs nothing, the same as a bare checkout.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside the container these two paths are fixed, whatever .env says.
+      AD_DATABASE_URL: sqlite+aiosqlite:////app/data/adgen.db
+      AD_STORAGE_ROOT: /app/fixtures
+    volumes:
+      # Media lands in ./fixtures on the host, exactly where a local run puts it,
+      # and the frozen golden bundles already there are what Replay reads.
+      - ./fixtures:/app/fixtures
+      # The job database is a named volume, not the host's adgen.db: SQLite in WAL
+      # mode shares memory between connections through its -shm file, which does
+      # not work across the bind mount into Docker's VM, so a host server and this
+      # one on the same file could corrupt it.
+      - adgen-data:/app/data
+
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  adgen-data:

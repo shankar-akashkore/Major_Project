@@ -386,12 +386,16 @@ async function render(jobId) {
   }
   html += `</div>`;
 
-  const agree = JSON.stringify(imgOrder) === JSON.stringify(r.ranking.map(x => x.video.source_image_index));
+  // Only the promoted candidates have a video rank, so compare the image-stage order
+  // restricted to them; comparing all N stills against the top-k videos never matches.
+  const vidOrder = r.ranking.map(x => x.video.source_image_index);
+  const animatedImgOrder = imgOrder.filter(i => vidOrder.includes(i));
+  const agree = JSON.stringify(animatedImgOrder) === JSON.stringify(vidOrder);
   html += `<div class="panel">
     <h2>Cascade measurement</h2>
     <div class="kv"><span>image-stage order</span><b>${imgOrder.map(letter).join(' > ')}</b></div>
     <div class="kv"><span>video-stage order</span><b>${r.ranking.map(x=>letter(x.video.source_image_index)).join(' > ')}</b></div>
-    <div class="kv"><span>orders agree</span><b>${agree ? 'yes' : 'no'}</b></div>
+    <div class="kv"><span>orders agree (animated candidates)</span><b>${agree ? 'yes' : 'no'}</b></div>
     <div class="kv"><span>job cost</span><b>$${r.total_cost_usd.toFixed(4)}</b></div>
     <div class="why">Agreement between these two orderings, measured over many jobs,
       is the project's headline result: whether a still frame predicts how its

@@ -1,0 +1,5 @@
+# Git for Windows checks text out with CRLF line endings by default. Docker
+# reads these files inside Linux, so they keep LF on every machine.
+Dockerfile         text eol=lf
+.dockerignore      text eol=lf
+docker-compose.yml text eol=lf
